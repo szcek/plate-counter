@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Outfit:wght@600&display=swap">
 <style>
-:root{--bg:#fff;--ink:#2a0a1a;--soft:#6d4a5b;--beet:#7a1742;--line:#e6d3dc;--field:#faf1f5;--act:#7a1742;--on:#fff;--lemon:#ffd53d}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d0a14;--ink:#fbeef4;--soft:#cfa9bb;--beet:#5a1030;--line:#4b2336;--field:#2c1320;--act:#ff9dc4;--on:#2a0a1a}}
+:root{--bg:#fff;--ink:#0a1c33;--soft:#48607d;--head:#12499b;--line:#cfdded;--field:#eff5fc;--act:#12499b;--on:#fff;--lemon:#ffd53d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08131f;--ink:#eaf3fe;--soft:#a4bdd9;--head:#0d3266;--line:#234160;--field:#102338;--act:#8fc2ff;--on:#08131f}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,sans-serif;overflow-x:hidden;padding-bottom:40px}
 h1,h2{font-family:Outfit,Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
@@ -19,10 +19,10 @@ input:not([type=checkbox]),select{width:100%;min-height:46px;border:1px solid va
 :focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
 button.main{background:var(--act);color:var(--on)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--beet);color:#fff;padding:14px 0 12px}
+header{background:var(--head);color:#fff;padding:14px 0 12px}
 header h1{font-size:26px;margin-bottom:10px}
 header .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-header select,header button{background:#ffffff24;border:0;color:#fff}header option{color:#2a0a1a;background:#fff}
+header select,header button{background:#ffffff24;border:0;color:#fff}header option{color:#0a1c33;background:#fff}
 #sync{font-size:14px;opacity:.85;margin:8px 0 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label.f{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}label.f>*{color:var(--ink);margin-top:4px}
@@ -38,10 +38,17 @@ label.f{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}label.
 #plate{display:block;overflow:visible;width:72vw;height:72vw;max-width:300px;max-height:300px;margin:14px auto 12px;border-radius:50%;padding:0;background:none;position:relative;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #plate svg{width:100%;height:100%;display:block;overflow:visible}
 #plate:active{transform:scale(.97)}
-#plate span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#2a0a1a;font-size:16px;line-height:1.2}
+#plate span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#0a1c33;font-size:16px;line-height:1.2}
 #plate b{font:600 68px/1 Outfit,sans-serif;display:block}
 #cue{text-align:center;border-radius:14px;padding:12px;margin:0 0 12px;font-weight:600;background:var(--field)}
-#cue.due{background:var(--lemon);color:#2a0a1a;font-size:19px}
+#cue.due{background:var(--lemon);color:#0a1c33;font-size:19px}
+#love{display:flex;align-items:center;justify-content:center;min-height:52px;margin:12px 0 0;text-align:center;font:600 18px/1.3 Outfit,sans-serif;color:var(--act)}
+#love[hidden]{display:none}
+#love span{animation:in .5s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.heart{position:absolute;left:50%;top:42%;width:26px;height:26px;margin-left:-13px;pointer-events:none;opacity:0;animation:up 1.8s ease-out}
+@keyframes up{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),-150px) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.heart{display:none}}
 </style></head><body>
 <header><div class="w"><h1>Cleared plates</h1>
 <div class="row"><select id="pick" aria-label="Event"></select><button id="new">New event</button></div>
@@ -52,6 +59,8 @@ label.f{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}label.
 (function(){
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Math.random().toString(36).slice(2,10);
 const KEY='event-photo-checklist-1',EVERY=10,RING=2*Math.PI*97;
+const LOVE=['Te quiero muchísimo','Eres increíble, no lo olvides','Pienso en ti ahora mismo','Tú puedes con todo','Qué suerte tengo de estar contigo','Respira, lo estás haciendo genial','Estoy muy orgulloso de ti','Tu sonrisa es mi lugar favorito','Un besito para seguir con fuerza','Ya queda menos para vernos','Contigo todo es mejor','Eres mi persona favorita','Te mando un abrazo enorme','Nadie lo hace como tú','Gracias por ser como eres','Acuérdate de beber agua, mi amor','Hoy también te quiero más que ayer','Todo tu esfuerzo merece la pena','Si te cansas, piensa en nuestro próximo plan','Me encantas, con platos y sin platos'];
+const WIN=['¡{n} platos! Eres una máquina, mi amor','¡{n} ya! Un beso por cada plato','¡{n} platos! Qué orgullo me das','¡{n}! No hay quien te pare','¡{n} platos y sigues brillando!','¡Vas por {n}! Te quiero, campeona','¡{n} platos! Te has ganado un masaje','¡{n}! Esta noche no friegas tú'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fresh=()=>({id:uid(),name:'',date:today(),plates:0,photos:0,est:false,t:0});
 let S={ev:{},cur:''};
@@ -66,36 +75,47 @@ const local=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}cat
 const save=()=>{const e=E();e.t=Math.max(Date.now(),(e.t||0)+1);local()};
 
 const cnt=(k,v,t)=>`<div class="cnt"><label for="n-${k}">${t}</label><div class="st"><button data-s="-1" aria-label="One less">−</button><input id="n-${k}" data-k="${k}" type="number" inputmode="numeric" min="0" value="${num(v)}"><button data-s="1" aria-label="One more">+</button></div></div>`;
+/* Spanish love notes: a shuffled bag, so none repeats until all were shown */
+const on=()=>S.love!==false,bags={};let note='',next;
+const pull=(k,l)=>{if(!bags[k]||!bags[k].length)bags[k]=l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return bags[k].pop()};
+const tell=t=>{note=t;const p=$('#love');p.innerHTML='<span>'+esc(t)+'</span>';plan()};
+const plan=()=>{clearTimeout(next);next=setTimeout(()=>{if(on()&&!document.hidden)tell(pull('love',LOVE));else plan()},20000+Math.random()*25000)};
+const win=n=>{if(!on())return;tell(pull('win',WIN).replace('{n}',n));
+ for(let i=0;i<7;i++){const h=document.createElement('i');h.className='heart';h.style.setProperty('--x',(i-3)*34+'px');h.style.animationDelay=[3,0,5,1,6,2,4][i]*90+'ms';
+  h.innerHTML='<svg viewBox="0 0 24 24"><path fill="#1f7ae0" stroke="#fff" d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/></svg>';
+  $('#plate').appendChild(h);setTimeout(()=>h.remove(),2600)}};
 const view=()=>{const e=E();return `
-<p class="hint" style="margin:14px 0 0">Tap the plate for every plate that comes back. Every 10th one gets a photo.</p>
-<button id="plate" aria-label="Count one plate"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle id="ring" cx="100" cy="100" r="97" fill="none" stroke="#c2185b" stroke-width="6" stroke-dasharray="0 ${RING}" transform="rotate(-90 100 100)"/><circle cx="100" cy="104" r="88" fill="#000" fill-opacity=".13"/><circle id="rim" cx="100" cy="100" r="88" fill="#fdf8fa"/><circle cx="100" cy="100" r="87" fill="none" stroke="#d9bfcb" stroke-width="1.5"/><circle cx="100" cy="100" r="62" fill="#000" fill-opacity=".04" stroke="#d9bfcb" stroke-width="1.5"/></svg><span><b id="pn"></b>plates</span></button>
+<p id="love" ${on()?'':'hidden'}></p>
+<button id="plate" aria-label="Count one plate"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle id="ring" cx="100" cy="100" r="97" fill="none" stroke="#1f7ae0" stroke-width="6" stroke-dasharray="0 ${RING}" transform="rotate(-90 100 100)"/><circle cx="100" cy="104" r="88" fill="#000" fill-opacity=".13"/><circle id="rim" cx="100" cy="100" r="88" fill="#f8fbfe"/><circle cx="100" cy="100" r="87" fill="none" stroke="#b9cde2" stroke-width="1.5"/><circle cx="100" cy="100" r="62" fill="#000" fill-opacity=".04" stroke="#b9cde2" stroke-width="1.5"/></svg><span><b id="pn"></b>plates</span></button>
 <p id="cue" role="status"></p>
 <div class="two"><button id="undo">Undo one plate</button><button id="shot" class="main">Photo taken</button></div>
 <div style="margin-top:14px">${cnt('plates',e.plates,'All plates')}${cnt('photos',e.photos,'Plates photographed')}</div>
 <label class="tick"><input type="checkbox" id="c-est" data-k="est" ${e.est?'checked':''}><span>The total is an estimate or comes from the staff</span></label>
-<p class="hint">Same angle every time, the whole plate in the picture, no people.</p>
+<label class="tick"><input type="checkbox" id="c-love" ${on()?'checked':''}><span lang="es">Frases de amor y ánimo</span></label>
+<p class="hint">Tap the plate for every plate that comes back. Every 10th one gets a photo. Same angle every time, the whole plate in the picture, no people.</p>
 <h2>This event</h2>
 <div class="two"><label class="f">Name<input id="f-name" data-k="name" value="${esc(e.name)}" placeholder="e.g. E01" autocomplete="off"></label><label class="f">Date<input id="f-date" data-k="date" type="date" value="${esc(e.date)}"></label></div>
 <button id="del">Delete this event</button>`};
 
 const paint=()=>{const e=E(),n=num(e.plates),due=e.est?0:Math.floor(n/EVERY)-num(e.photos),c=$('#cue');
  $('#pick').innerHTML=live().map(x=>`<option value="${esc(x.id)}" ${x.id===S.cur?'selected':''}>${esc((x.name||'New event')+' · '+String(x.date).split('-').reverse().join('.'))}</option>`).join('');
- $('#pn').textContent=n;$('#pn').style.fontSize=n>999?'52px':'';$('#rim').setAttribute('fill',due>0?'#ffd53d':'#fdf8fa');
+ $('#pn').textContent=n;$('#pn').style.fontSize=n>999?'52px':'';$('#rim').setAttribute('fill',due>0?'#ffd53d':'#f8fbfe');
  $('#ring').setAttribute('stroke-dasharray',(due>0?10:n%EVERY)*RING/10+' '+RING);
  c.className=due>0?'due':'';c.textContent=e.est?'Estimated total. Still photograph every 10th plate.':due>1?due+' photos due: take one now':due===1?'Photograph this plate':'Next photo at plate '+(Math.floor(n/EVERY)+1)*EVERY;
  for(const k of ['plates','photos']){const i=$('#n-'+k);if(i!==document.activeElement)i.value=num(e[k])}};
-const render=()=>{$('#main').innerHTML=view();paint()};
+const render=()=>{$('#main').innerHTML=view();paint();if(on())tell(note||pull('love',LOVE))};
 const sure=(b,f)=>{if(b.dataset.sure)return f();const t=b.textContent;b.dataset.sure=1;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t}},3000)};
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=E(),d=b.dataset;
- if(d.s){const i=b.parentNode.querySelector('input');e[i.dataset.k]=num(num(e[i.dataset.k])+ +d.s);i.value=e[i.dataset.k];save();paint()}
- else if(b.id==='plate'){e.plates=num(e.plates)+1;save();paint()}
+ if(d.s){const i=b.parentNode.querySelector('input');e[i.dataset.k]=num(num(e[i.dataset.k])+ +d.s);i.value=e[i.dataset.k];save();paint();if(i.dataset.k==='plates'&&+d.s>0&&e.plates%EVERY===0)win(e.plates)}
+ else if(b.id==='plate'){e.plates=num(e.plates)+1;save();paint();if(e.plates%EVERY===0)win(e.plates)}
  else if(b.id==='undo'){e.plates=num(num(e.plates)-1);save();paint()}
  else if(b.id==='shot'){e.photos=num(e.photos)+1;save();paint()}
  else if(b.id==='new'){if(!e.t)return $('#f-name').focus();const n=fresh();S.ev[n.id]=n;S.cur=n.id;local();render();scrollTo(0,0)}
  else if(b.id==='del')sure(b,()=>{delete S.ev[e.id];choose();local();render();scrollTo(0,0)});
 });
-document.addEventListener('input',ev=>{const i=ev.target;if(!i.dataset.k)return;
+document.addEventListener('input',ev=>{const i=ev.target;if(i.id==='c-love'){S.love=i.checked;local();$('#love').hidden=!on();if(on())tell(pull('love',LOVE));return}
+ if(!i.dataset.k)return;
  E()[i.dataset.k]=i.type==='checkbox'?i.checked:i.type==='number'?num(i.value):i.value;save();paint()});
 document.addEventListener('focusin',ev=>{if(ev.target.closest('.st')&&ev.target.select)ev.target.select()});
 $('#pick').addEventListener('change',ev=>{S.cur=ev.target.value;local();render();scrollTo(0,0)});
