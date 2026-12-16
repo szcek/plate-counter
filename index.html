@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plate counter</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{--bg:#fff;--ink:#2a0a1a;--soft:#6d4a5b;--beet:#7a1742;--line:#e6d3dc;--field:#faf1f5;--act:#7a1742;--on:#fff;--lemon:#ffd53d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d0a14;--ink:#fbeef4;--soft:#cfa9bb;--beet:#5a1030;--line:#4b2336;--field:#2c1320;--act:#ff9dc4;--on:#2a0a1a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,sans-serif;overflow-x:hidden;padding-bottom:40px}
+h1,h2{font-family:Outfit,Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:25px;margin:30px 0 6px}p{margin:0 0 12px}
+.w{max-width:640px;margin:auto;padding-left:16px;padding-right:16px}
+.hint{color:var(--soft);font-size:15px}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation}
+button{-webkit-appearance:none;appearance:none;cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--field);padding:8px 14px;font-weight:600}
+input:not([type=checkbox]),select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:9px 12px}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+button.main{background:var(--act);color:var(--on)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--beet);color:#fff;padding:14px 0 12px}
+header h1{font-size:26px;margin-bottom:10px}
+header .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+header select,header button{background:#ffffff24;border:0;color:#fff}header option{color:#2a0a1a;background:#fff}
+#sync{font-size:14px;opacity:.85;margin:8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label.f{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}label.f>*{color:var(--ink);margin-top:4px}
+.tick{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;min-height:48px;padding:8px 0;cursor:pointer}
+.tick input{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin:0;border:2px solid var(--act);border-radius:9px;background:var(--bg);position:relative;cursor:pointer}
+.tick input:checked{background:var(--act)}
+.tick input:checked::after{content:"";position:absolute;left:9px;top:3px;width:5px;height:12px;box-sizing:content-box;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:12px;align-items:center;padding:5px 0}
+.st{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:4px}
+.st button{font-size:24px;padding:0;min-height:48px;line-height:1}
+.st input:not([type=checkbox]){text-align:center;padding:4px;font-weight:600;font-size:19px;background:none;border-color:transparent;-webkit-appearance:none;-moz-appearance:textfield;appearance:textfield}
+.st input::-webkit-inner-spin-button{-webkit-appearance:none}
+#plate{display:block;overflow:visible;width:72vw;height:72vw;max-width:300px;max-height:300px;margin:14px auto 12px;border-radius:50%;padding:0;background:none;position:relative;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#plate svg{width:100%;height:100%;display:block;overflow:visible}
+#plate:active{transform:scale(.97)}
+#plate span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#2a0a1a;font-size:16px;line-height:1.2}
+#plate b{font:600 68px/1 Outfit,sans-serif;display:block}
+#cue{text-align:center;border-radius:14px;padding:12px;margin:0 0 12px;font-weight:600;background:var(--field)}
+#cue.due{background:var(--lemon);color:#2a0a1a;font-size:19px}
+</style></head><body>
+<header><div class="w"><h1>Cleared plates</h1>
+<div class="row"><select id="pick" aria-label="Event"></select><button id="new">New event</button></div>
+<p id="sync" role="status">Saved on this phone</p></div></header>
+<main class="w" id="main"></main>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Math.random().toString(36).slice(2,10);
+const KEY='event-photo-checklist-1',EVERY=10,RING=2*Math.PI*97;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fresh=()=>({id:uid(),name:'',date:today(),plates:0,photos:0,est:false,t:0});
+let S={ev:{},cur:''};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.ev)S=x}catch(_){}
+const live=()=>Object.values(S.ev).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.t-a.t);
+const choose=()=>{if(!S.ev[S.cur]){const l=live()[0]||fresh();S.ev[l.id]=l;S.cur=l.id}};
+choose();
+const E=()=>S.ev[S.cur],num=v=>Math.max(0,Math.floor(+v||0));
+
+const local=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){ok=false}
+ $('#sync').textContent=ok?'Saved on this phone':'Not saved. Keep this page open.'};
+const save=()=>{const e=E();e.t=Math.max(Date.now(),(e.t||0)+1);local()};
+
+const cnt=(k,v,t)=>`<div class="cnt"><label for="n-${k}">${t}</label><div class="st"><button data-s="-1" aria-label="One less">−</button><input id="n-${k}" data-k="${k}" type="number" inputmode="numeric" min="0" value="${num(v)}"><button data-s="1" aria-label="One more">+</button></div></div>`;
+const view=()=>{const e=E();return `
+<p class="hint" style="margin:14px 0 0">Tap the plate for every plate that comes back. Every 10th one gets a photo.</p>
+<button id="plate" aria-label="Count one plate"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle id="ring" cx="100" cy="100" r="97" fill="none" stroke="#c2185b" stroke-width="6" stroke-dasharray="0 ${RING}" transform="rotate(-90 100 100)"/><circle cx="100" cy="104" r="88" fill="#000" fill-opacity=".13"/><circle id="rim" cx="100" cy="100" r="88" fill="#fdf8fa"/><circle cx="100" cy="100" r="87" fill="none" stroke="#d9bfcb" stroke-width="1.5"/><circle cx="100" cy="100" r="62" fill="#000" fill-opacity=".04" stroke="#d9bfcb" stroke-width="1.5"/></svg><span><b id="pn"></b>plates</span></button>
+<p id="cue" role="status"></p>
+<div class="two"><button id="undo">Undo one plate</button><button id="shot" class="main">Photo taken</button></div>
+<div style="margin-top:14px">${cnt('plates',e.plates,'All plates')}${cnt('photos',e.photos,'Plates photographed')}</div>
+<label class="tick"><input type="checkbox" id="c-est" data-k="est" ${e.est?'checked':''}><span>The total is an estimate or comes from the staff</span></label>
+<p class="hint">Same angle every time, the whole plate in the picture, no people.</p>
+<h2>This event</h2>
+<div class="two"><label class="f">Name<input id="f-name" data-k="name" value="${esc(e.name)}" placeholder="e.g. E01" autocomplete="off"></label><label class="f">Date<input id="f-date" data-k="date" type="date" value="${esc(e.date)}"></label></div>
+<button id="del">Delete this event</button>`};
+
+const paint=()=>{const e=E(),n=num(e.plates),due=e.est?0:Math.floor(n/EVERY)-num(e.photos),c=$('#cue');
+ $('#pick').innerHTML=live().map(x=>`<option value="${esc(x.id)}" ${x.id===S.cur?'selected':''}>${esc((x.name||'New event')+' · '+String(x.date).split('-').reverse().join('.'))}</option>`).join('');
+ $('#pn').textContent=n;$('#pn').style.fontSize=n>999?'52px':'';$('#rim').setAttribute('fill',due>0?'#ffd53d':'#fdf8fa');
+ $('#ring').setAttribute('stroke-dasharray',(due>0?10:n%EVERY)*RING/10+' '+RING);
+ c.className=due>0?'due':'';c.textContent=e.est?'Estimated total. Still photograph every 10th plate.':due>1?due+' photos due: take one now':due===1?'Photograph this plate':'Next photo at plate '+(Math.floor(n/EVERY)+1)*EVERY;
+ for(const k of ['plates','photos']){const i=$('#n-'+k);if(i!==document.activeElement)i.value=num(e[k])}};
+const render=()=>{$('#main').innerHTML=view();paint()};
+const sure=(b,f)=>{if(b.dataset.sure)return f();const t=b.textContent;b.dataset.sure=1;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t}},3000)};
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=E(),d=b.dataset;
+ if(d.s){const i=b.parentNode.querySelector('input');e[i.dataset.k]=num(num(e[i.dataset.k])+ +d.s);i.value=e[i.dataset.k];save();paint()}
+ else if(b.id==='plate'){e.plates=num(e.plates)+1;save();paint()}
+ else if(b.id==='undo'){e.plates=num(num(e.plates)-1);save();paint()}
+ else if(b.id==='shot'){e.photos=num(e.photos)+1;save();paint()}
+ else if(b.id==='new'){if(!e.t)return $('#f-name').focus();const n=fresh();S.ev[n.id]=n;S.cur=n.id;local();render();scrollTo(0,0)}
+ else if(b.id==='del')sure(b,()=>{delete S.ev[e.id];choose();local();render();scrollTo(0,0)});
+});
+document.addEventListener('input',ev=>{const i=ev.target;if(!i.dataset.k)return;
+ E()[i.dataset.k]=i.type==='checkbox'?i.checked:i.type==='number'?num(i.value):i.value;save();paint()});
+document.addEventListener('focusin',ev=>{if(ev.target.closest('.st')&&ev.target.select)ev.target.select()});
+$('#pick').addEventListener('change',ev=>{S.cur=ev.target.value;local();render();scrollTo(0,0)});
+render();
+})();
+</script></body></html>
