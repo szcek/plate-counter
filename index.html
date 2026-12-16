@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Outfit:wght@600&display=swap">
 <style>
-:root{--bg:#fff;--ink:#0a1c33;--soft:#48607d;--head:#12499b;--line:#cfdded;--field:#eff5fc;--act:#12499b;--on:#fff;--due:#1a6fd0}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08131f;--ink:#eaf3fe;--soft:#a4bdd9;--head:#0d3266;--line:#234160;--field:#102338;--act:#8fc2ff;--on:#08131f}}
+:root{--bg:#fff;--ink:#14284b;--soft:#52678a;--head:#14284b;--headink:#fff;--headfield:#ffffff22;--line:#cdddf0;--field:#edf4fc;--act:#14284b;--on:#fff;--ring:#4f9ef0;--plate:#fff;--plateink:#14284b;--edge:#a9c8ea;--due:#9fd1ff;--dueink:#14284b}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1626;--ink:#e8f1fc;--soft:#a3b8d4;--line:#29405f;--field:#172a45;--act:#4f9ef0;--on:#0b1626;--plate:#f3f8fe}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,sans-serif;overflow-x:hidden;padding-bottom:40px}
 h1,h2{font-family:Outfit,Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
@@ -15,14 +15,14 @@ h2{font-size:25px;margin:30px 0 6px}p{margin:0 0 12px}
 .hint{color:var(--soft);font-size:15px}
 button,input,select{font:inherit;color:inherit;touch-action:manipulation}
 button{-webkit-appearance:none;appearance:none;cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--field);padding:8px 14px;font-weight:600}
-input:not([type=checkbox]),select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:9px 12px}
-:focus-visible{outline:3px solid #3d94f0;outline-offset:2px}header :focus-visible{outline-color:#fff}
+input:not([type=checkbox]),select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}header :focus-visible{outline-color:var(--headink)}
 button.main{background:var(--act);color:var(--on)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--head);color:#fff;padding:14px 0 12px}
+header{background:var(--head);color:var(--headink);padding:14px 0 12px}
 header h1{font-size:26px;margin-bottom:10px}
 header .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-header select,header button{background:#ffffff24;border:0;color:#fff}header option{color:#0a1c33;background:#fff}
+header select,header button{background:var(--headfield);border:0;color:var(--headink)}header option{color:#12233f;background:#fff}
 #sync{font-size:14px;opacity:.85;margin:8px 0 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label.f{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}label.f>*{color:var(--ink);margin-top:4px}
@@ -38,12 +38,13 @@ label.f{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}label.
 #plate{display:block;overflow:visible;width:72vw;height:72vw;max-width:300px;max-height:300px;margin:14px auto 12px;border-radius:50%;padding:0;background:none;position:relative;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #plate svg{width:100%;height:100%;display:block;overflow:visible}
 #plate:active{transform:scale(.97)}
-#plate span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#0a1c33;font-size:16px;line-height:1.2}
+#plate span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:var(--plateink);font-size:16px;line-height:1.2}
 #plate b{font:600 68px/1 Outfit,sans-serif;display:block}
-#cue{text-align:center;border-radius:14px;padding:12px;margin:0 0 12px;font-weight:600;background:var(--field)}
-#cue.due{background:var(--due);color:#fff;font-size:19px}
-#plate.due span{color:#fff}
-#love{display:flex;align-items:center;justify-content:center;min-height:52px;margin:12px 0 0;text-align:center;font:600 18px/1.3 Outfit,sans-serif;color:var(--act)}
+#cue{display:flex;align-items:center;justify-content:center;min-height:54px;text-align:center;border-radius:14px;padding:12px;margin:0 0 12px;font-weight:600;background:var(--field)}
+#cue.due{background:var(--due);color:var(--dueink);font-size:19px}
+#plate.due span{color:var(--dueink)}
+#rim{fill:var(--plate)}.due #rim{fill:var(--due)}#ring{stroke:var(--ring)}.edge{stroke:var(--edge)}.due .edge{stroke:var(--dueink);stroke-opacity:.22}
+#love{display:flex;align-items:center;justify-content:center;min-height:52px;margin:12px 0 0;text-align:center;font:600 18px/1.3 Outfit,sans-serif;color:var(--ink)}
 #love[hidden]{display:none}
 #love span{animation:in .5s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
@@ -83,13 +84,13 @@ const tell=t=>{note=t;const p=$('#love');p.innerHTML='<span>'+esc(t)+'</span>';p
 const plan=()=>{clearTimeout(next);next=setTimeout(()=>{if(on()&&!document.hidden)tell(pull('love',LOVE));else plan()},20000+Math.random()*25000)};
 const win=n=>{if(!on())return;tell(pull('win',WIN).replace('{n}',n));
  for(let i=0;i<7;i++){const h=document.createElement('i');h.className='heart';h.style.setProperty('--x',(i-3)*34+'px');h.style.animationDelay=[3,0,5,1,6,2,4][i]*90+'ms';
-  h.innerHTML='<svg viewBox="0 0 24 24"><path fill="#fff" stroke="#1a6fd0" stroke-width="1.5" d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/></svg>';
+  h.innerHTML='<svg viewBox="0 0 24 24"><path fill="#2f7fdc" stroke="#fff" stroke-width="1.5" d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/></svg>';
   $('#plate').appendChild(h);setTimeout(()=>h.remove(),2600)}};
 const view=()=>{const e=E();return `
 <p id="love" ${on()?'':'hidden'}></p>
-<button id="plate" aria-label="Count one plate"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle id="ring" cx="100" cy="100" r="97" fill="none" stroke="#1f7ae0" stroke-width="6" stroke-dasharray="0 ${RING}" transform="rotate(-90 100 100)"/><circle cx="100" cy="104" r="88" fill="#000" fill-opacity=".13"/><circle id="rim" cx="100" cy="100" r="88" fill="#f8fbfe"/><circle cx="100" cy="100" r="87" fill="none" stroke="#b9cde2" stroke-width="1.5"/><circle cx="100" cy="100" r="62" fill="#000" fill-opacity=".04" stroke="#b9cde2" stroke-width="1.5"/></svg><span><b id="pn"></b>plates</span></button>
+<button id="plate" aria-label="Count one plate"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle id="ring" cx="100" cy="100" r="97" fill="none" stroke-width="6" stroke-dasharray="0 ${RING}" transform="rotate(-90 100 100)"/><circle cx="100" cy="104" r="88" fill="#000" fill-opacity=".13"/><circle id="rim" cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="87" fill="none" class="edge" stroke-width="1.5"/><circle cx="100" cy="100" r="62" fill="#000" fill-opacity=".04" class="edge" stroke-width="1.5"/></svg><span><b id="pn"></b>plates</span></button>
 <p id="cue" role="status"></p>
-<div class="two"><button id="undo">Undo one plate</button><button id="shot" class="main">Photo taken</button></div>
+<div class="two"><button id="undo">Undo one plate</button><button id="shot">Photo taken</button></div>
 <div style="margin-top:14px">${cnt('plates',e.plates,'All plates')}${cnt('photos',e.photos,'Plates photographed')}</div>
 <label class="tick"><input type="checkbox" id="c-est" data-k="est" ${e.est?'checked':''}><span>The total is an estimate or comes from the staff</span></label>
 <label class="tick"><input type="checkbox" id="c-love" ${on()?'checked':''}><span lang="es">Frases de amor y ánimo</span></label>
@@ -100,7 +101,7 @@ const view=()=>{const e=E();return `
 
 const paint=()=>{const e=E(),n=num(e.plates),due=e.est?0:Math.floor(n/EVERY)-num(e.photos),c=$('#cue');
  $('#pick').innerHTML=live().map(x=>`<option value="${esc(x.id)}" ${x.id===S.cur?'selected':''}>${esc((x.name||'New event')+' · '+String(x.date).split('-').reverse().join('.'))}</option>`).join('');
- $('#pn').textContent=n;$('#pn').style.fontSize=n>999?'52px':'';$('#rim').setAttribute('fill',due>0?'#1a6fd0':'#f8fbfe');$('#plate').className=due>0?'due':'';
+ $('#pn').textContent=n;$('#pn').style.fontSize=n>999?'52px':'';$('#plate').className=due>0?'due':'';$('#shot').className=due>0?'main':'';
  $('#ring').setAttribute('stroke-dasharray',(due>0?10:n%EVERY)*RING/10+' '+RING);
  c.className=due>0?'due':'';c.textContent=e.est?'Estimated total. Still photograph every 10th plate.':due>1?due+' photos due: take one now':due===1?'Photograph this plate':'Next photo at plate '+(Math.floor(n/EVERY)+1)*EVERY;
  for(const k of ['plates','photos']){const i=$('#n-'+k);if(i!==document.activeElement)i.value=num(e[k])}};
